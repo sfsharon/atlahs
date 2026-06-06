@@ -23,6 +23,10 @@
 
 #include "fat_tree_topology.h"
 #include "fat_tree_switch.h"
+#include "logsim-interface.h"
+#include "compute_event.h"
+#include "null_event.h"
+#include "atlahs_htsim_api.h"
 
 #include <list>
 
@@ -82,6 +86,8 @@ int main(int argc, char **argv) {
 
     char* tm_file = NULL;
     char* topo_file = NULL;
+    std::string goal_filename;
+    int percentage_lgs = 0;
 
     while (i<argc) {
         if (!strcmp(argv[i],"-o")) {
@@ -255,7 +261,14 @@ int main(int argc, char **argv) {
                 exit(1);
             }
             i++;
-        }  else if (!strcmp(argv[i],"-strat")){
+        } else if (!strcmp(argv[i],"-goal")){
+            goal_filename = argv[i+1];
+            cout << "GOAL file: " << goal_filename << endl;
+            i++;
+        } else if (!strcmp(argv[i],"-percentage_lgs")){
+            percentage_lgs = atoi(argv[i+1]);
+            i++;
+        } else if (!strcmp(argv[i],"-strat")){
             if (!strcmp(argv[i+1], "perm")) {
                 route_strategy = SCATTER_PERMUTE;
             } else if (!strcmp(argv[i+1], "rand")) {
@@ -414,6 +427,31 @@ int main(int argc, char **argv) {
         }
     }
     
+    if (goal_filename.size() > 0) {
+        printf("Starting LGS Interface\n");
+
+        AtlahsHtsimApi *api = new AtlahsHtsimApi();
+        api->setTopology(top);
+        api->setEventList(&eventlist);
+        api->setComputeEvent(new ComputeEvent(eventlist));
+        api->setNullEvent(new NullEvent(eventlist));
+
+        LogSimInterface *lgs = new LogSimInterface(NULL, NULL, eventlist, top, nullptr);
+        api->setLogSimInterface(lgs);
+        lgs->htsim_api = api;
+        lgs->set_protocol(ROCE_PROTOCOL);
+        lgs->htsim_api->linkspeed = linkspeed;
+        lgs->percentage_lgs = percentage_lgs;
+        lgs->htsim_api->total_nodes = no_of_nodes;
+        lgs->htsim_api->Setup();
+
+        printf("Started LGS\n");
+        start_lgs(goal_filename, *lgs);
+        printf("Finished all\n");
+        fflush(stdout);
+        return 0;
+    }
+
     ConnectionMatrix* conns = new ConnectionMatrix(no_of_nodes);
 
     if (tm_file){
@@ -423,7 +461,7 @@ int main(int argc, char **argv) {
             exit(-1);
     }
     else {
-        cout << "Loading connection matrix from  standard input" << endl;        
+        cout << "Loading connection matrix from  standard input" << endl;
         conns->load(cin);
     }
 

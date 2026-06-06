@@ -7,7 +7,7 @@ INCLUDE= -I/$(CRT)/.. -I$(CRT)
 LIB=-L..
 DEPS=../libhtsim.a
 
-all:	htsim_eqds htsim_ndp htsim_uec
+all:	htsim_eqds htsim_ndp htsim_uec htsim_roce
 
 
 htsim_tcp: main_tcp.o firstfit.o ../libhtsim.a vl2_topology.o fat_tree_topology.o fat_tree_switch.o dragon_fly_topology.o bcube_topology.o connection_matrix.o oversubscribed_fat_tree_topology.o shortflows.o multihomed_fat_tree_topology.o star_topology.o
@@ -22,8 +22,8 @@ htsim_eqds: main_eqds.o firstfit.o ../libhtsim.a vl2_topology.o fat_tree_topolog
 htsim_uec: main_uec.o firstfit.o ../libhtsim.a vl2_topology.o fat_tree_topology.o bcube_topology.o connection_matrix.o oversubscribed_fat_tree_topology.o shortflows.o multihomed_fat_tree_topology.o star_topology.o fat_tree_switch.o logsim-interface.o atlahs_htsim_api.o
 	$(CC)  $(CFLAGS) $^ $(LIB) -lhtsim -o htsim_uec
 
-htsim_roce: main_roce.o firstfit.o ../libhtsim.a vl2_topology.o fat_tree_topology.o bcube_topology.o connection_matrix.o oversubscribed_fat_tree_topology.o shortflows.o multihomed_fat_tree_topology.o star_topology.o fat_tree_switch.o
-	$(CC) $(CFLAGS) firstfit.o main_roce.o vl2_topology.o fat_tree_topology.o fat_tree_switch.o bcube_topology.o connection_matrix.o oversubscribed_fat_tree_topology.o shortflows.o star_topology.o multihomed_fat_tree_topology.o $(LIB) -lhtsim -o htsim_roce
+htsim_roce: main_roce.o firstfit.o ../libhtsim.a vl2_topology.o fat_tree_topology.o bcube_topology.o connection_matrix.o oversubscribed_fat_tree_topology.o shortflows.o multihomed_fat_tree_topology.o star_topology.o fat_tree_switch.o logsim-interface.o atlahs_htsim_api.o
+	$(CC)  $(CFLAGS) $^ $(LIB) -lhtsim -o htsim_roce
 
 htsim_hpcc: main_hpcc.o firstfit.o ../libhtsim.a vl2_topology.o fat_tree_topology.o bcube_topology.o connection_matrix.o oversubscribed_fat_tree_topology.o shortflows.o multihomed_fat_tree_topology.o star_topology.o fat_tree_switch.o
 	$(CC) $(CFLAGS) firstfit.o main_hpcc.o vl2_topology.o fat_tree_topology.o fat_tree_switch.o bcube_topology.o connection_matrix.o oversubscribed_fat_tree_topology.o shortflows.o star_topology.o multihomed_fat_tree_topology.o $(LIB) -lhtsim -o htsim_hpcc
@@ -39,7 +39,7 @@ main_tcp.o: main_tcp.cpp ${DEPS}
 main_ndp.o: main_ndp.cpp ${DEPS}
 	$(CC) $(INCLUDE) $(CFLAGS) -c main_ndp.cpp 
 
-main_roce.o: main_roce.cpp ${DEPS}
+main_roce.o: main_roce.cpp ../lgs/logsim.h logsim-interface.h
 	$(CC) $(INCLUDE) $(CFLAGS) -c main_roce.cpp
 
 main_eqds.o: main_eqds.cpp ../lgs/logsim.h logsim-interface.h

@@ -30,6 +30,7 @@ enum ProtocolName {
     UEC_DROP_PROTOCOL,
     EQDS_PROTOCOL,
     SENDER_PROTOCOL,
+    ROCE_PROTOCOL,
 };
 
 /* ... */

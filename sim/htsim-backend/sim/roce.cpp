@@ -205,7 +205,13 @@ void RoceSrc::processAck(const RoceAck& ack) {
         if (_end_trigger) {
             _end_trigger->activate();
         }
-
+        if (_atlahs_api != nullptr) {
+            EventOver *flow_over = new EventOver(from, to, _flow_size, tag,
+                                                 eventlist().now(),
+                                                 AtlahsEventType::SEND_EVENT_OVER);
+            flow_over->node = lgs_node;
+            _atlahs_api->EventFinished(*flow_over);
+        }
         return;
     }
 }

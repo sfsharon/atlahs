@@ -21,3 +21,8 @@ __pycache__/
 *$py.class
 logout.dat
 **/__pycache__/
+sim/htsim-backend/sim/datacenter/htsim_roce
+sim/htsim-backend/sim/datacenter/htsim_eqds
+sim/htsim-backend/sim/datacenter/htsim_ndp
+sim/htsim-backend/sim/datacenter/htsim_uec
+

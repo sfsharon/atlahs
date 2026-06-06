@@ -19,6 +19,8 @@
 #include "eventlist.h"
 #include "eth_pause_packet.h"
 #include "trigger.h"
+#include "datacenter/atlahs_event.h"
+#include "datacenter/atlahs_htsim_api.h"
 
 #define timeInf 0
 
@@ -100,7 +102,14 @@ public:
     uint32_t _drops;
 
     RoceSink* _sink;
- 
+
+    // ATLAHS/GOAL integration fields
+    int from = -1;
+    int to = -1;
+    int tag = -1;
+    AtlahsHtsimApi* _atlahs_api = nullptr;
+    graph_node_properties* lgs_node = nullptr;
+
     const Route* _route;
     bool _flow_started;
     uint16_t _state_send;
@@ -160,6 +169,11 @@ public:
     void set_src(uint32_t s) {_srcaddr = s;}
  
     RoceSrc* _src;
+
+    // ATLAHS/GOAL integration fields
+    int32_t from_sink = -1;
+    int32_t to_sink = -1;
+    int32_t tag_sink = 0;
 
     //debugging hack
     void log_me();

@@ -4,6 +4,7 @@
 #include "fat_tree_topology.h"
 #include "logsim-interface.h"
 #include "../lgs/LogGOPSim.hpp"
+#include "../roce.h"
     
 bool AtlahsHtsimApi::llama_rand = false;
 
@@ -164,9 +165,44 @@ void AtlahsHtsimApi::Send(const SendEvent &event, graph_node_properties elem) {
         _topo->switches_lp[_topo->HOST_POD_SWITCH(from)]->addHostPort(from,uecSrc->flow_id(),uecSrc);
         _topo->switches_lp[_topo->HOST_POD_SWITCH(to)]->addHostPort(to,uecSrc->flow_id(),uecSink);
 
+    } else if (_logsim_interface->get_protocol() == ROCE_PROTOCOL) {
+        RoceSrc *roceSrc = new RoceSrc(NULL, NULL, *_eventlist, linkspeed);
+        roceSrc->set_flowsize(size);
+        roceSrc->setName("roce_" + std::to_string(from) + "_" + std::to_string(to));
+        roceSrc->from = from;
+        roceSrc->to = to;
+        roceSrc->tag = tag;
+        roceSrc->_atlahs_api = this;
+
+        graph_node_properties *node_copy = new graph_node_properties(elem);
+        roceSrc->lgs_node = node_copy;
+
+        RoceSink *roceSink = new RoceSink();
+        roceSink->setName("roce_sink_" + std::to_string(from) + "_" + std::to_string(to));
+        roceSink->from_sink = from;
+        roceSink->to_sink = to;
+        roceSink->tag_sink = tag;
+
+        roceSrc->set_dst(to);
+        roceSink->set_src(from);
+
+        Route *srctotor = new Route();
+        srctotor->push_back(_topo->queues_ns_nlp[from][_topo->HOST_POD_SWITCH(from)][0]);
+        srctotor->push_back(_topo->pipes_ns_nlp[from][_topo->HOST_POD_SWITCH(from)][0]);
+        srctotor->push_back(_topo->queues_ns_nlp[from][_topo->HOST_POD_SWITCH(from)][0]->getRemoteEndpoint());
+
+        Route *dsttotor = new Route();
+        dsttotor->push_back(_topo->queues_ns_nlp[to][_topo->HOST_POD_SWITCH(to)][0]);
+        dsttotor->push_back(_topo->pipes_ns_nlp[to][_topo->HOST_POD_SWITCH(to)][0]);
+        dsttotor->push_back(_topo->queues_ns_nlp[to][_topo->HOST_POD_SWITCH(to)][0]->getRemoteEndpoint());
+
+        roceSrc->connect(srctotor, dsttotor, *roceSink, _eventlist->now());
+
+        assert(_topo->switches_lp[_topo->HOST_POD_SWITCH(from)]);
+        assert(_topo->switches_lp[_topo->HOST_POD_SWITCH(to)]);
+        _topo->switches_lp[_topo->HOST_POD_SWITCH(from)]->addHostPort(from, roceSrc->flow_id(), roceSrc);
+        _topo->switches_lp[_topo->HOST_POD_SWITCH(to)]->addHostPort(to, roceSrc->flow_id(), roceSink);
     }
-    // TODO: Move this stuff to a CreateConnection function inside UEC. 
-    // TODO: Support different tranports, not just UEC
 }
 
 void AtlahsHtsimApi::Recv(const RecvEvent &event) {
