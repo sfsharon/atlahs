@@ -450,8 +450,8 @@ FairPriorityQueue::receivePacket(Packet& pkt)
             _state_send = LosslessQueue::READY;
             //cout << timeAsMs(eventlist().now()) << " FPQ " << _name << " GO "<<endl;
 
-            //start transmission if we have packets to send!
-            if(queuesize()>0)
+            //start transmission if we have packets to send and none is already in flight
+            if(queuesize()>0 && !_sending)
                 beginService();
         }
 
@@ -489,7 +489,7 @@ FairPriorityQueue::receivePacket(Packet& pkt)
 
     if (_logger) _logger->logQueue(*this, QueueLogger::PKT_ENQUEUE, pkt);
 
-    if (queueWasEmpty && _state_send==LosslessQueue::READY) {
+    if (queueWasEmpty && _state_send==LosslessQueue::READY && !_sending) {
         /* schedule the dequeue event */
         beginService();
     }
